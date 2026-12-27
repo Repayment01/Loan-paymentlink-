@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UPI Payment</title>
+<style>
+:root{--purple:#6820a5;--light:#f4edfb;--ink:#29232f;--muted:#77717e}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f7f9;color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif}
+.top{height:54px;background:var(--purple);color:white;display:flex;align-items:center;padding:0 18px;font-weight:600}
+.wrap{max-width:700px;margin:0 auto;padding:18px 14px 32px}
+.amount{text-align:center;color:var(--purple);font-size:38px;font-weight:700;margin:6px 0 24px}
+.panel{background:white;border:1px solid #eee;border-radius:17px;margin:0 0 16px;overflow:hidden;box-shadow:0 2px 8px #17101d08}
+.heading{background:var(--light);padding:14px 20px;font-size:19px;font-weight:700}
+.content{padding:18px 20px}
+.qrbox{display:flex;justify-content:center;align-items:center;min-height:245px}
+#qrcode{padding:12px;background:#fff}
+#qrcode img,#qrcode canvas{display:block;max-width:100%;height:auto}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.app{border:1px solid #d9d6dc;border-radius:13px;padding:18px 8px;text-align:center;color:#29232f;text-decoration:none;font-size:17px;font-weight:600}
+.app:active,.copy:active,.pay:active{opacity:.8}
+.fieldlabel{display:block;color:#5d5662;margin:0 0 8px}
+.upirow{display:flex;gap:8px;align-items:center;border:1px solid #e6e2e9;border-radius:12px;padding:8px}
+.upi{min-width:0;flex:1;overflow-wrap:anywhere;font-size:16px}
+.copy{border:0;border-radius:8px;background:var(--purple);color:#fff;padding:12px 16px;font-size:15px}
+.note{color:#c18a4c;font-size:14px;margin:9px 0 0}
+.info{color:var(--muted);font-size:14px}
+.pay{display:block;width:100%;margin-top:14px;padding:15px;border:0;border-radius:28px;background:var(--purple);color:white;font-size:17px;font-weight:600;text-decoration:none;text-align:center}
+.notice{background:#fff9ed;border:1px solid #f2dfbd;color:#75501c;padding:13px 15px;border-radius:12px;font-size:14px}
+@media(max-width:420px){.amount{font-size:34px}.heading{font-size:18px}.content{padding:16px}.apps{gap:10px}.app{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="top">UPI Secure Payment</div>
+<main class="wrap">
+  <div class="amount">₹ 5300.00</div>
+
+  <section class="panel">
+    <div class="heading">▦ &nbsp; Scan QR Code to Pay</div>
+    <div class="content qrbox"><div id="qrcode" aria-label="UPI payment QR code"></div></div>
+  </section>
+
+  <section class="panel">
+    <div class="heading">▦ &nbsp; Pay via UPI App</div>
+    <div class="content apps">
+      <a class="app" id="paytm" href="#">Paytm</a>
+      <a class="app" id="phonepe" href="#">PhonePe</a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="heading">✎ &nbsp; Manual Transfer</div>
+    <div class="content">
+      <span class="fieldlabel">UPI ID</span>
+      <div class="upirow">
+        <div class="upi" id="upiText">9378019269-7@ybl</div>
+        <button class="copy" id="copyBtn" type="button">COPY</button>
+      </div>
+      <p class="note">Check the recipient name in your UPI app before paying.</p>
+      <a class="pay" id="payNow" href="#">Pay ₹5300.00 via UPI</a>
+    </div>
+  </section>
+
+  <div class="notice">
+    <strong>Payment confirmation:</strong> This page does not verify or record payments.
+    A payment is complete only after it appears in the recipient's bank/UPI account.
+    Keep your UTR/reference number for your own records.
+  </div>
+  <p class="info" style="text-align:center;margin-top:18px">Independent UPI payment page · No bank or payment-provider affiliation</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const upiId = "9378019269-7@ybl";
+const amount = "5300.00";
+const payeeName = "Merchant";
+const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR`;
+new QRCode(document.getElementById("qrcode"), {
+  text: upiUri, width: 210, height: 210,
+  colorDark: "#111111", colorLight: "#ffffff",
+  correctLevel: QRCode.CorrectLevel.M
+});
+["paytm","phonepe","payNow"].forEach(id => {
+  document.getElementById(id).href = upiUri;
+});
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("copyBtn");
+  try {
+    await navigator.clipboard.writeText(upiId);
+    btn.textContent = "COPIED";
+    setTimeout(() => btn.textContent = "COPY", 1600);
+  } catch {
+    btn.textContent = "COPY FAILED";
+  }
+});
+</script>
+</body>
+</html>
