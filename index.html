@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPI Payment</title>
+<style>
+*{box-sizing:border-box}
+:root{--purple:#7023a8;--pale:#f3edfb;--line:#eeeaf1;--text:#38323d}
+body{margin:0;background:#fff;color:var(--text);font-family:Arial,Helvetica,sans-serif}
+.timerbar{height:58px;background:#7023a8;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:18px}
+.timerleft{display:flex;align-items:center;gap:13px}
+.lang{border:1px solid #d7c1e9;border-radius:20px;padding:5px 13px;font-size:15px}
+main{max-width:690px;margin:auto;padding:20px 14px 28px}
+.amount{text-align:center;color:#68219f;font-weight:700;font-size:39px;margin:3px 0 25px}
+.card{border:1px solid #eeeaf1;border-radius:17px;overflow:hidden;margin-bottom:15px;background:#fff;box-shadow:0 1px 3px #00000005}
+.cardhead{height:62px;background:#f2ecfb;display:flex;align-items:center;padding:0 23px;font-size:20px;font-weight:700;gap:16px}
+.symbol{font-size:24px;color:#70409a;font-weight:400}
+.cardbody{padding:16px 21px}
+.qrwrap{min-height:250px;display:flex;justify-content:center;align-items:center}
+#qrcode{padding:0}
+#qrcode img,#qrcode canvas{display:block;width:216px!important;height:216px!important}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.app{height:92px;border:1px solid #d9d6dc;border-radius:14px;background:white;display:flex;align-items:center;justify-content:center;gap:10px;color:#29232f;text-decoration:none;font-size:20px}
+.appmark{font-weight:800;color:#087db5;font-size:20px}
+.phonepe .appmark{background:#5e2aa4;color:white;border-radius:50%;width:50px;height:50px;display:grid;place-items:center;font-size:24px}
+.label{display:block;color:#6d6671;font-size:17px;margin:0 0 8px}
+.upirow{min-height:68px;border:1px solid #eeeaf1;border-radius:13px;display:flex;align-items:center;padding:7px 10px 7px 22px;gap:10px}
+.upivalue{flex:1;min-width:0;font-size:17px;overflow-wrap:anywhere}
+.copy{border:0;background:#7023a8;color:white;border-radius:8px;padding:13px 17px;font-size:16px}
+.hint{color:#c38b4e;font-size:15px;margin:9px 0 0}
+.utr{margin-top:15px}
+.utrbox{height:83px;border:1px solid #eeeaf1;border-radius:13px;display:flex;align-items:center;padding:0 20px;gap:15px}
+.required{color:#d12c35;font-size:19px}
+.utrbox input{width:100%;border:0;outline:0;font-size:17px;color:#333}
+.submit{width:100%;height:80px;border:0;border-radius:45px;background:#7023a8;color:white;font-size:20px;margin-top:15px}
+.smallprint{font-size:13px;color:#777;margin:10px 0 0;line-height:1.45}
+@media(max-width:420px){.amount{font-size:36px}.cardhead{font-size:19px}.app{font-size:17px;gap:7px}.cardbody{padding:15px 18px}.qrwrap{min-height:245px}}
+</style>
+</head>
+<body>
+<div class="timerbar">
+  <div class="timerleft"><span>◷</span><span id="timer">9 : 55</span></div>
+  <span class="lang">हिंदी</span>
+</div>
+<main>
+  <div class="amount">₹ 5300.00</div>
+
+  <section class="card">
+    <div class="cardhead"><span class="symbol">▣</span>Scan QR Code to Pay</div>
+    <div class="cardbody qrwrap"><div id="qrcode"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead"><span class="symbol">⊞</span>Pay via UPI App</div>
+    <div class="cardbody apps">
+      <a class="app" id="paytm" href="#"><span class="appmark">Paytm</span><span>Paytm</span></a>
+      <a class="app phonepe" id="phonepe" href="#"><span class="appmark">पे</span><span>PhonePe</span></a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead"><span class="symbol">✎</span>Manual Transfer</div>
+    <div class="cardbody">
+      <span class="label">UPI ID</span>
+      <div class="upirow"><div class="upivalue" id="upiText">9378019269-7@ybl</div><button class="copy" id="copyBtn" type="button">COPY</button></div>
+      <p class="hint">Verify the payee name in your UPI app before sending.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cardbody">
+      <span class="label">12-digit UTR</span>
+      <div class="utrbox"><span class="required">*</span><span>UTR</span><input id="utr" inputmode="numeric" maxlength="12" placeholder="Enter 12-digit UTR" aria-label="12-digit UTR"></div>
+      <p class="hint">Enter the reference number only after completing your payment.</p>
+      <button class="submit" id="submitBtn" type="button">Submit UTR</button>
+      <p class="smallprint" id="status">This page does not confirm or verify payments. Submitting a UTR here does not mean payment has been received.</p>
+    </div>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const upiId = "9378019269-7@ybl";
+const amount = "5300.00";
+const payeeName = "Merchant";
+const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR`;
+new QRCode(document.getElementById("qrcode"),{text:upiUri,width:216,height:216,colorDark:"#111",colorLight:"#fff",correctLevel:QRCode.CorrectLevel.M});
+document.getElementById("paytm").href=upiUri;
+document.getElementById("phonepe").href=upiUri;
+document.getElementById("copyBtn").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(upiId);document.getElementById("copyBtn").textContent="COPIED";}
+  catch(e){document.getElementById("copyBtn").textContent="COPY FAILED";}
+});
+document.getElementById("submitBtn").addEventListener("click",()=>{
+  const value=document.getElementById("utr").value.trim();
+  const status=document.getElementById("status");
+  if(!/^\d{12}$/.test(value)){status.textContent="Please enter a 12-digit UTR.";return;}
+  status.textContent="UTR entered on this page only. Payment has not been verified; check the recipient bank account for confirmation.";
+});
+</script>
+</body>
+</html>
